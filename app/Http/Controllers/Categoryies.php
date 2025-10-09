@@ -9,44 +9,43 @@ use GuzzleHttp\Promise;
 
 class Categoryies extends Controller
 {
+    public function isnfa(){
+        
+    }
     public function index(){
-
-        $token ='0773d244e98643198f5c6cb3c7334036';
+        $token = '062f850a8bc5436e8c9a8d3d0beb339d';
         $url = 'https://api.worldnewsapi.com/search-news';
         $page = 1;
         $limit = 500;
     $language='ru';
-    $source_country='ru';
-    $earliest_publish_date=Carbon::now();
-    $client = new Client(['timeout' => 30]);
-     $promises = [
-        'It'=>$client->getAsync($url,[
-            'query' => [
-                'source-country'=>'ru',
-               'language'=>$language,
-               'earliest-publish-date'=>Carbon::now(),
-               'api-key'=>$token,
-               'category'=>'',]]),
-
-        'politics'=>$client->getAsync($url,[
-    'query' => [
-                'source-country'=>'ru',
-               'language'=>$language,
-               'earliest-publish-date'=>Carbon::now(),
-               'api-key'=>$token,
-               'category'=>'',]])
-        ];
- $results = Promise\Utils::settle($promises)->wait();
-     foreach ($results as $key => $result) {
-                if ($result['state'] === 'fulfilled') {
-                    $response = $result['value'];
-                    $data[$key] = json_decode($response->getBody(), true);
-                }
-            }
+    $source_country='en';
+    
+        $response = Http::get($url, [
+        'source-country' => 'ru',
+        'language' => 'ru',
+        'api-key' => $token,
+        'number' => 10,
+        'latest-publish-date'=>Carbon::now()
+    ]);
+\Log::info('API response:', [$response->json()]);
             $data = $response->json();
-           return Inertia::render('ListNews', [
-         'data' => $data,
-]);
+        
+            $sortdata=[];
+            if(isset($data['news'])){ 
+                foreach($data['news'] as $item){
+    $sortdata[]=[
+        'title'=>$item['title'],
+        'summary'=>$item['summary'],
+        'url'=>$item['url'],
+        'author'=>$item['author'],
+        'image'=>$item['image'],
+    ];
+} 
+}
+          return response()->json([
+        'data' => $sortdata
+    ]);
     
     }
-}
+    }
+

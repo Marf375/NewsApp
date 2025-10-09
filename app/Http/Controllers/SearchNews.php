@@ -6,26 +6,30 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Inertia;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 class SearchNews extends Controller
 {
-
+public function index() {
+    
+}
 public function Search(Request $request)
 {
      $payload = json_decode($request->getContent(), true);
     $query = $payload['query'] ?? '';
-
+$Qr=$payload[''] ?? '';
     if (empty($query)) {
         return response()->json(['news' => [], 'message' => 'Query is empty']);
     }
     $token = '226f3ec5e2ca472a837e4073a5dc9ee7';
+//    $token = '062f850a8bc5436e8c9a8d3d0beb339d';
+// $token = '71c026cb81b24f85b2fb09e1212cc7dd';
     $url = 'https://api.worldnewsapi.com/search-news';
 
     $response = Http::get($url, [
         'source-country' => 'ru',
         'language' => 'ru',
-        'latest-publish-date' => Carbon::now()->format('Y-m-d'),
         'api-key' => $token,
-        'number' => 3,
+        'number' => 10,
         'text' => $query,
     ]);
 \Log::info('API response:', [$response->json()]);
@@ -40,12 +44,15 @@ public function Search(Request $request)
                 'url'     => $item['url'] ?? '',
                 'author'  => $item['author'] ?? '',
                 'image'   => $item['image'] ?? '',
+                'publish_date'=>$item['publish_date'] ?? '',
             ];
         }
     }
+
     return response()->json([
-        'news' => $sortdata
+        'data' => $sortdata
     ]);
 }
+
 }
 
