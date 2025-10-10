@@ -61,3 +61,6 @@ npm run dev
 # Сборка для production
 npm run build
  ```
+### Contributors
+- Marf375
+- etodx
